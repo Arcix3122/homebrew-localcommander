@@ -1,0 +1,59 @@
+name: Homebrew validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Formula/**"
+      - ".github/workflows/homebrew.yml"
+  pull_request:
+    paths:
+      - "Formula/**"
+      - ".github/workflows/homebrew.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: homebrew-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  formula:
+    name: Install and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      # This official action checks out the exact event commit into the tap.
+      - name: Set up Homebrew and check out the tap
+        id: homebrew
+        uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022
+        with:
+          stable: true
+
+      - name: Record Homebrew environment
+        run: brew config
+
+      - name: Install Homebrew developer gems
+        run: brew install-bundler-gems
+
+      - name: Install client and locked dependencies
+        run: brew install --build-from-source arcix3122/localcommander/localcommander
+
+      - name: Test the installed client without signing in
+        run: brew test --verbose arcix3122/localcommander/localcommander
+
+      - name: Audit the installed formula
+        run: brew audit --strict --online --formula arcix3122/localcommander/localcommander
+
+      - name: Check formula style
+        if: ${{ !cancelled() && steps.homebrew.outcome == 'success' }}
+        run: brew style Formula/localcommander.rb
