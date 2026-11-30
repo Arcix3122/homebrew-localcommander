@@ -9,7 +9,6 @@ class Localcommander < Formula
 
   resource "dependency-lock" do
     url "https://raw.githubusercontent.com/Arcix3122/localcommander-mcp/v0.1.0/package-lock.json"
-    version "0.1.0"
     sha256 "e2ac6159604ee859fd338e465cf2f8158b1c855b052e8107e6f98b204931b76c"
   end
 
@@ -26,7 +25,7 @@ class Localcommander < Formula
 
     # A Homebrew installation must use its installed bridge and Node runtime.
     # Avoid npx fetching another copy when Claude Desktop starts the server.
-    node_binary = (Formula["node"].opt_bin/"node").to_s
+    node_binary = (formula_opt_bin("node")/"node").to_s
     client_script = (opt_libexec/"lib/node_modules/localcommander/bin/localcommander.js").to_s
     inreplace "lib/constants.js",
               "return { command: 'npx', args: ['-y', RELEASE_SPEC, 'serve'] };",
@@ -58,7 +57,7 @@ class Localcommander < Formula
 
     desktop = JSON.parse(shell_output("#{bin}/localcommander config --client claude-desktop"))
                   .fetch("mcpServers").fetch("localcommander")
-    assert_equal (Formula["node"].opt_bin/"node").to_s, desktop.fetch("command")
+    assert_equal (formula_opt_bin("node")/"node").to_s, desktop.fetch("command")
     assert_equal [(opt_libexec/"lib/node_modules/localcommander/bin/localcommander.js").to_s, "serve"],
                  desktop.fetch("args")
     assert_predicate Pathname.new(desktop.fetch("args").first), :file?
@@ -66,7 +65,7 @@ class Localcommander < Formula
     proxy_package = libexec/"lib/node_modules/localcommander/node_modules/mcp-remote/package.json"
     assert_equal "0.17.2", JSON.parse(proxy_package.read).fetch("version")
 
-    refute_predicate testpath/".cursor/mcp.json", :exist?
-    refute_predicate testpath/".mcp-auth", :exist?
+    refute_path_exists testpath/".cursor/mcp.json"
+    refute_path_exists testpath/".mcp-auth"
   end
 end
