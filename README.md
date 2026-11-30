@@ -5,9 +5,11 @@
 Install the open-source [LocalCommander MCP client](https://github.com/Arcix3122/localcommander-mcp)
 with Homebrew on macOS or Linux.
 
-**Status: tap published; initial macOS and Linux Homebrew validation pending.**
-See the workflow above for actual installation, functional-test, style and audit
-results. The existence of this repository alone is not a completed install test.
+**Status: published and validated on macOS and Linux.**
+The [successful validation run](https://github.com/Arcix3122/homebrew-localcommander/actions/runs/46427071256)
+completed on 2026-11-30 for formula commit
+[`0faddcd`](https://github.com/Arcix3122/homebrew-localcommander/commit/0faddcdb3488fd530bce48aab5346bf8f46fb7dd).
+Both platforms passed installation, functional tests, strict online audit and style.
 
 ## Install
 
@@ -56,6 +58,16 @@ path. Starting that bridge does not download another client through `npx`.
 Other supported AI clients retain their native remote MCP configuration.
 
 ## Validation
+
+The initial successful run used GitHub-hosted runners with Homebrew `7.0.18`
+and the Homebrew `node` formula `26.13.1_4`:
+
+| Runner | Observed environment | Install | Functional test | Audit | Style |
+| --- | --- | --- | --- | --- | --- |
+| `macos-latest` | macOS 26.7.2, arm64 | Passed | Passed | Passed | Passed |
+| `ubuntu-latest` | Ubuntu 26.04.1 LTS, x86_64 | Passed | Passed | Passed | Passed |
+
+This run did not cover Intel macOS or ARM Linux.
 
 The GitHub Actions workflow runs on macOS and Linux and performs:
 
